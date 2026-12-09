@@ -1,0 +1,251 @@
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق التحضير للمقابلة</title>
+    <style>
+        :root {
+            --primary: #e60000;
+            --primary-dark: #b30000;
+            --bg-gradient: linear-gradient(135deg, #fce4e4 0%, #ffffff 100%);
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-muted: #666666;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 650px;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .box {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background: #f9f9f9;
+            border-left: 4px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .box:hover {
+            border-left-color: var(--primary);
+            background: #fff5f5;
+            transform: translateX(-5px);
+        }
+
+        .label {
+            font-size: 0.85em;
+            font-weight: bold;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .content {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .hint {
+            text-align: center;
+            font-size: 0.9em;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>رفيق المقابلة</h1>
+        <p>اضغط على أي نص للاستماع للنطق الصحيح</p>
+    </div>
+
+    <div class="card">
+        <!-- السؤال -->
+        <div class="box" onclick="speak(getEl('question').innerText, 'en-US')">
+            <span class="label">السؤال (English)</span>
+            <p id="question" class="content" style="font-weight: bold; color: var(--primary);"></p>
+        </div>
+
+        <!-- الإجابة بالعربي -->
+        <div class="box" onclick="speak(getEl('answer-ar').innerText, 'ar-SA')">
+            <span class="label">الإجابة (العربية)</span>
+            <p id="answer-ar" class="content"></p>
+        </div>
+
+        <!-- الإجابة بالإنجليزي -->
+        <div class="box" onclick="speak(getEl('answer-en').innerText, 'en-US')">
+            <span class="label">Answer (English)</span>
+            <p id="answer-en" class="content"></p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="prevQuestion()">السابق</button>
+        <button id="nextBtn" onclick="nextQuestion()">التالي</button>
+    </div>
+
+    <p class="hint">💡 تم التصميم ليكون مرجعاً سريعاً ومحفزاً لك</p>
+</div>
+
+<script>
+    const dialogueData = [
+        {
+            q: "Tell me about yourself.",
+            aAr: "أنا أحمد نبيل، خريج إعلام، وعندي خبرة في الضيافة في أماكن زي ركسوس وإعمار مراسي، بالإضافة لدبلومة في الديجيتال ماركتنج. الخبرات دي علمتني إزاي أفهم نفسية العميل بسرعة، أحتوي المواقف الصعبة، وأقدم حلول فعالة تحت ضغط بما يتماشى مع قيم فودافون.",
+            aEn: "My name is Ahmed Nabil, a Mass Communication graduate with experience in hospitality at places like Rixos and Emaar Marassi, as well as sales and a digital marketing diploma. This diverse background enables me to quickly understand customer psychology, de-escalate difficult situations, and deliver effective, high-pressure solutions that align with Vodafone's values."
+        },
+        {
+            q: "How do you deal with an angry customer?",
+            aAr: "هدفي الأساسي هو امتصاص الغضب، عشان كدة بسمع له باهتمام ومن غير مقاطعة، وبفصل مشاعري عشان أركز على الحل العملي والمضمون.",
+            aEn: "My primary goal is to de-escalate. I listen actively without interrupting, keeping my emotions out of it to focus on facts and solutions."
+        },
+        {
+            q: "Why are you interested in joining Vodafone?",
+            aAr: "طموحي المستمر في التطور، وإعجابي بريادة فودافون في مجال الاتصالات كشبكة رقم واحد في مصر. أنا بقدر حلولهم المبتكرة وموثوقيتهم العالية عند العملاء، وحابب أكون جزء من بيئة بتدعم التميز والتحول الرقمي.",
+            aEn: "My ambition to grow aligns with Vodafone's leadership in telecommunications. I admire your innovative solutions and customer trust, and I want to contribute to an environment that drives digital transformation."
+        },
+        {
+            q: "Which position or department are you aiming to reach?",
+            aAr: "أستهدف دور أخصائي خدمة عملاء. شايفها الخطوة الأولى والمثالية ليا في فودافون، لأنها بتسمحلي أطبق مهاراتي في التواصل مباشرة مع العملاء وبناء علاقة قوية معاهم، وده الأساس للنمو داخل الشركة.",
+            aEn: "I am aiming for a Customer Service Specialist role. It is the ideal starting point for me to leverage my communication skills directly with customers and build the foundation for my career path within the company."
+        },
+        {
+            q: "What do you know about the customer service field?",
+            aAr: "خدمة العملاء هي واجهة الشركة وقلبها النابض. هي مش مجرد حل للمشكلات، بل بناء ثقة وضمان ولاء العميل من خلال تقديم تجربة سريعة وإنسانية وفعالة.",
+            aEn: "Customer service is the heart of any company. It is not just about solving issues, but building trust, ensuring customer loyalty, and delivering effective solutions with a human touch."
+        },
+        {
+            q: "Tell me about a bad experience you had with a customer.",
+            aAr: "في شغلي السابق بالضيافة، واجهت يوم فيه ضغط كبير وتداخل بين الخروج والوصول. رتبت الأولويات، ونسقت بشكل مباشر مع الفرونت أوفيس وأعدت توزيع الفريق. ده علمني إن التواصل المستمر وتوزيع المهام هما مفتاح الحل.",
+            aEn: "In my hospitality background, I faced a high-pressure day with overlapping check-outs and arrivals. I managed it by prioritizing tasks, coordinating closely with the front office, and redistributing the team. This taught me that clear communication and teamwork are key to delivering fast and accurate solutions."
+        },
+        {
+            q: "If you are promoted to team leader or supervisor, how could you deal with your team?",
+            aAr: "هاركز على دعم فريقي وتمكينهم، وتحديد توقعات واضحة، مع تقديم التوجيه المستمر. هدفي خلق بيئة عمل إيجابية تساعدهم على تقديم أفضل أداء وحلول للعملاء.",
+            aEn: "I would focus on supporting my team, setting clear expectations, and providing continuous coaching. My goal is to empower them to deliver effective solutions while maintaining a positive and supportive environment."
+        },
+        {
+            q: "Why should we hire you?",
+            aAr: "دراستي للإعلام والديجيتال ماركتنج، وخبرتي العملية في الضيافة والمبيعات، علموني إزاي أفهم سلوك العميل بسرعة وأحتوي أي موقف تحت ضغط. ده بيخليني جاهز أقدم أفضل تجربة لعملاء فودافون من اليوم الأول.",
+            aEn: "My background in media, digital marketing, hospitality, and sales has taught me how to quickly understand customer behavior and handle pressure. This makes me ready to deliver the best experience for Vodafone's customers from day one."
+        }
+    ];
+
+    let currentIndex = 0;
+
+    function getEl(id) {
+        return document.getElementById(id);
+    }
+
+    function updateUI() {
+        const item = dialogueData[currentIndex];
+        getEl('question').innerText = item.q;
+        getEl('answer-ar').innerText = item.aAr;
+        getEl('answer-en').innerText = item.aEn;
+
+        getEl('prevBtn').disabled = currentIndex === 0;
+        getEl('nextBtn').disabled = currentIndex === dialogueData.length - 1;
+    }
+
+    function nextQuestion() {
+        if (currentIndex < dialogueData.length - 1) {
+            currentIndex++;
+            updateUI();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateUI();
+        }
+    }
+
+    function speak(text, lang) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // تهيئة الصفحة عند التحميل
+    updateUI();
+</script>
+
+</body>
+</html>
